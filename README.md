@@ -1,40 +1,28 @@
-# integra-erp-chatbot
+<h1 align="center">integra-erp-chatbot</h1>
 
-[![CI](https://github.com/GabrielTerra73/integra-erp-chatbot/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielTerra73/integra-erp-chatbot/actions/workflows/ci.yml)
-![Node](https://img.shields.io/badge/Node-22-339933?logo=node.js&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-orange)
+<p align="center">
+  Integração entre um ERP legado (SOAP) e um chatbot comercial de WhatsApp: espelho de clientes e títulos no PostgreSQL, webhooks de pedidos e atendimentos e avisos de cobrança com rastreio de cada execução.
+</p>
 
-Integração entre um **ERP legado (SOAP)** e um **chatbot comercial de WhatsApp**: mantém um
-espelho dos clientes e títulos do ERP no PostgreSQL, recebe pedidos e atendimentos do chatbot via
-webhook e dispara avisos de cobrança, com cada execução registrada para auditoria.
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker" />
+</p>
 
-> **Projeto de portfólio.** Nasceu de automações que construí e mantive em produção numa
-> distribuidora, aqui reescritas do zero com arquitetura revisada. Todos os dados são fictícios e
-> gerados por script; o ERP e o chatbot são simulados, mas seguem contratos de integrações reais.
+## Sobre
 
----
+O projeto nasceu de automações que desenvolvi e mantive em produção numa indústria que fabricava e
+vendia o próprio produto. Aqui ele foi reescrito do zero, com arquitetura revisada e dados fictícios
+gerados por script. O ERP e o chatbot são simulados, mas seguem contratos de integrações reais.
 
-## O problema
+O problema: o comercial vende e cobra pelo WhatsApp, mas os dados do cliente estão no ERP. Sem
+integração, o bot não sabe com quem está falando, os pedidos feitos no chat não voltam para uma base
+consultável e a cobrança depende de planilhas exportadas à mão, com clientes avisados em dobro ou
+não avisados.
 
-Em distribuidoras, o comercial vende e cobra pelo WhatsApp, mas a informação do cliente está no
-ERP. Sem integração:
-
-- o bot **não sabe com quem está falando** (CNPJ, situação financeira, último pedido);
-- **pedidos feitos no chat não voltam** para uma base consultável;
-- a **cobrança depende de planilhas** exportadas à mão, e o mesmo cliente recebe aviso duplicado
-  ou não recebe nenhum.
-
-## O que o projeto faz
-
-| Fluxo                  | Descrição                                                                        | Status           |
-| ---------------------- | -------------------------------------------------------------------------------- | ---------------- |
-| **Sincronização**      | Carga incremental de representantes, clientes e títulos do ERP para o PostgreSQL | 🚧 Etapa 5       |
-| **Consulta**           | API REST para o chatbot e outros sistemas consultarem cliente, títulos e pedidos | 🚧 Etapa 3       |
-| **Eventos do chatbot** | Webhooks de pedido, atendimento e contato, assinados com HMAC e idempotentes     | 🚧 Etapa 4       |
-| **Cobrança**           | Avisos de título a vencer e vencido, com garantia de envio único                 | 🚧 Etapa 6       |
-| **Rastreio**           | Toda execução registrada com status, volume, duração e erro                      | ✅ modelo pronto |
+> Em desenvolvimento. Andamento na seção [Roadmap](#roadmap).
 
 ## Arquitetura
 
@@ -50,117 +38,79 @@ flowchart LR
   NOT -. execuções .-> CTRL
 ```
 
-Fluxo de cobrança, do ERP até a mensagem:
+| Componente         | Pasta                                    | Função                                                   |
+| ------------------ | ---------------------------------------- | -------------------------------------------------------- |
+| Banco              | [`db`](db)                               | Schemas `erp`, `chatbot` e `controle`, migrations em SQL |
+| ERP simulado       | [`services/mock-erp`](services/mock-erp) | Clientes e títulos fictícios via SOAP                    |
+| API                | `services/api`                           | Consultas REST e recepção dos webhooks do chatbot        |
+| Chatbot simulado   | `services/mock-chatbot`                  | Dispara webhooks e recebe as mensagens de cobrança       |
+| Sincronização      | `workers/sync`                           | Carga incremental do ERP para o PostgreSQL               |
+| Avisos de cobrança | `workers/notifier`                       | Avisos de título a vencer e vencido                      |
 
-```mermaid
-sequenceDiagram
-  participant ERP as mock-erp
-  participant S as sync-worker
-  participant DB as PostgreSQL
-  participant N as notifier
-  participant B as chatbot
-  S->>ERP: ConsultarTitulos(alteradoDesde, página)
-  ERP-->>S: títulos alterados
-  S->>DB: upsert erp.titulos + registro em controle.execucao
-  N->>DB: títulos abertos que vencem em 3 dias
-  N->>DB: INSERT chatbot.envios ON CONFLICT DO NOTHING
-  Note over N,DB: só segue se o envio ainda não existia
-  N->>B: mensagem de aviso
-  N->>DB: marca envio como ENVIADO
-```
+## Tecnologias
 
-| Componente         | Pasta                                    | Tecnologia                 | Status |
-| ------------------ | ---------------------------------------- | -------------------------- | ------ |
-| Banco e migrations | [`db`](db)                               | PostgreSQL 18, SQL         | ✅     |
-| ERP simulado       | [`services/mock-erp`](services/mock-erp) | Node 22, SOAP, Faker       | ✅     |
-| API e webhooks     | `services/api`                           | Node 22, Express 5         | 🚧     |
-| Chatbot simulado   | `services/mock-chatbot`                  | Node 22                    | 🚧     |
-| Sincronização      | `workers/sync`                           | Python 3.13, zeep, psycopg | 🚧     |
-| Avisos de cobrança | `workers/notifier`                       | Python 3.13                | 🚧     |
+- Node.js 22, Express 5, node-soap
+- Python 3.13, zeep, psycopg
+- PostgreSQL 18
+- Docker Compose
+- GitHub Actions, pre-commit, gitleaks, ESLint, Prettier, Ruff
 
-## Destaques técnicos
+## Conceitos Aplicados
 
-**Idempotência garantida pelo banco, não só pelo código.** Webhooks são únicos por
-`(chat_id, enviado_em)` e avisos por `(titulo_id, regra)`. Um reenvio do chatbot ou dois
-notifiers rodando ao mesmo tempo não duplicam nada.
+- **Idempotência no banco:** webhooks únicos por `(chat_id, enviado_em)` e avisos únicos por
+  `(titulo_id, regra)`. Reenvio do chatbot ou dois processos simultâneos não duplicam registros.
+- **Carga incremental:** consulta ao ERP só a partir da última alteração gravada, com paginação em
+  ordem estável para não pular nem repetir registros.
+- **Integração com ERP legado:** SOAP com campos crípticos (`codcli`, `cgccpf`, `vlrabe`) e dados
+  sujos de propósito (CNPJ com e sem máscara, CNPJ duplicado, telefones em formatos variados,
+  pagamento parcial), tratados na camada de sincronização.
+- **Regras de negócio no schema:** documento só com dígitos, saldo nunca maior que o valor, título
+  liquidado sempre com data de pagamento.
+- **Migrations versionadas:** uma transação por arquivo, advisory lock contra execução simultânea e
+  checksum que bloqueia edição de migration já aplicada.
+- **Rastreio de execuções:** cada processo registra status, volume, duração e erro em
+  `controle.execucao`; execuções interrompidas são encerradas como `FAILED`. A view
+  `controle.vw_execucao` serve de base para indicadores como taxa de falha e duração P90.
 
-**Carga incremental confiável.** O ERP é consultado só a partir da última alteração já gravada
-(marca d'água), com paginação em ordem estável: nenhum registro é pulado ou repetido entre páginas.
+Decisões de modelagem: [docs/modelo-de-dados.md](docs/modelo-de-dados.md).
 
-**ERP legado de verdade, mesmo simulado.** O `mock-erp` responde em SOAP, com nomes de campo
-crípticos (`codcli`, `cgccpf`, `vlrabe`) e os problemas que aparecem em produção: CNPJ com e sem
-máscara, CNPJ duplicado em cadastros diferentes, telefones em formatos variados, títulos com
-pagamento parcial. Traduzir e limpar isso é responsabilidade explícita do sync.
+## Como Executar
 
-**Regras de negócio protegidas no schema.** Documento só com dígitos, saldo nunca maior que o
-valor, título liquidado sempre com data. Dado inválido não entra, venha de onde vier.
-
-**Migrations seguras.** Cada arquivo roda numa transação; execuções simultâneas esperam uma à
-outra (advisory lock); editar uma migration já aplicada é bloqueado por checksum.
-
-**Segredos fora do código.** Credenciais só em `.env`; gitleaks roda no pre-commit e no CI.
-
-Detalhes e justificativas: [docs/modelo-de-dados.md](docs/modelo-de-dados.md).
-
-## Observabilidade
-
-Todo processo abre um registro em `controle.execucao` (RUNNING) e o fecha com `SUCCESS`, `WARNING`
-ou `FAILED`, registrando volume lido e gravado, duração e mensagem. Execuções que ficam presas por
-queda do processo são encerradas automaticamente como `FAILED`.
-
-A view `controle.vw_execucao` é a fonte para acompanhar a saúde das integrações: taxa de falha por
-processo, duração média e P90, volume processado e execuções com aviso.
-
-## Como rodar
-
-Pré-requisitos: Docker com Compose, Node 22.18+, Python 3.13+.
+Pré-requisitos: Docker com Compose, Node.js 22.18+ e Python 3.13+.
 
 ```bash
-cp .env.example .env              # ajuste as senhas
-docker compose up -d --build      # PostgreSQL + mock-erp
+git clone https://github.com/GabrielTerra73/integra-erp-chatbot.git
+cd integra-erp-chatbot
+cp .env.example .env
+docker compose up -d --build
 npm install
-npm run db:migrate                # cria os schemas erp, chatbot e controle
-npm test                          # testes dos serviços Node
+npm run db:migrate
+npm test
 ```
 
-- ERP simulado: <http://localhost:8081/erp?wsdl>
+- WSDL do ERP simulado: <http://localhost:8081/erp?wsdl>
 - Console do banco: `docker compose exec db psql -U integra -d integra`
-
-Rotina de desenvolvimento e solução de problemas:
-[docs/guia-desenvolvimento.md](docs/guia-desenvolvimento.md).
-
-## Qualidade
-
-- **CI** a cada push: varredura de segredos, lint (ESLint, Prettier, Ruff), testes e migrations
-  aplicadas duas vezes contra PostgreSQL 18 (prova de idempotência).
-- **Pre-commit** local com os mesmos controles.
-- **Testes** do mock-erp: validação de CNPJ, reprodutibilidade dos dados, coerência com as regras
-  do banco e paginação completa via cliente SOAP real.
 
 ## Roadmap
 
-- [x] Etapa 0: ambiente, lint, CI e proteção contra segredos
-- [x] Etapa 1: modelagem e migrations
-- [x] Etapa 2: dados fictícios e mock-erp
-- [ ] Etapa 3: API de consulta
-- [ ] Etapa 4: webhooks do chatbot e mock-chatbot
-- [ ] Etapa 5: sync-worker
-- [ ] Etapa 6: notifier
-- [ ] Etapa 7: testes e CI completos, stack inteira no compose
-- [ ] Etapa 8: OpenAPI, demo e versão 1.0
+- [x] Ambiente, lint, CI e varredura de segredos
+- [x] Modelagem e migrations
+- [x] Dados fictícios e ERP simulado
+- [ ] API de consulta
+- [ ] Webhooks do chatbot e chatbot simulado
+- [ ] Sincronização ERP → PostgreSQL
+- [ ] Avisos de cobrança
+- [ ] Testes ponta a ponta e stack completa no Docker Compose
+- [ ] Documentação OpenAPI e demonstração
 
-## Em produção, eu acrescentaria
+## Créditos
 
-- Provedor real de WhatsApp (API oficial da Meta) no lugar do `mock-chatbot`, atrás da mesma interface.
-- Fila (ex.: Redis ou RabbitMQ) entre webhook e gravação, para absorver picos.
-- Segredos em cofre (ex.: Vault ou o gerenciador da nuvem) em vez de `.env`.
-- Métricas e alertas sobre `controle.execucao` (falha consecutiva, atraso da carga).
-
-## Autor
-
-**Gabriel Terra** · Desenvolvimento back-end, integrações e dados ·
-[GitHub](https://github.com/GabrielTerra73)
-
-## Licença
+Desenvolvido por **Gabriel Terra**.
 
 Todos os direitos reservados. O código está público para avaliação e não é licenciado para uso.
+
+<p align="center">
+  <a href="https://github.com/GabrielTerra73">
+    <img src="https://img.shields.io/badge/GitHub-GabrielTerra73-181717?style=for-the-badge&logo=github" alt="GitHub" />
+  </a>
+</p>
