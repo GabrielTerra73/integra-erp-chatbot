@@ -1,0 +1,22 @@
+{
+  "name": "integra-erp-chatbot",
+  "private": true,
+  "type": "module",
+  "description": "Integração ERP + Chatbot: sincronização de clientes e títulos, webhooks de pedidos e notificações com rastreio de execução.",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "services/*"
+  ],
+  "scripts": {
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
+  }
+}

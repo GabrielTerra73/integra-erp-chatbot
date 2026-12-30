@@ -1,0 +1,32 @@
+# Segredos: nunca versionar
+.env
+.env.*
+!.env.example
+
+# Dados reais ou exportados: o projeto usa apenas dados fictícios gerados
+*.xlsx
+*.xls
+*.csv
+data/
+
+# Node
+node_modules/
+coverage/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# IDE / SO
+.idea/
+.vscode/
+*.log
+Thumbs.db
+.DS_Store
+
+# Pacotes git trazidos da sessão do Claude (não versionar)
+_sync/

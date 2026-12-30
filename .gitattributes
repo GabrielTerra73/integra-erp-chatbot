@@ -1,0 +1,4 @@
+# LF no repositório e no disco, inclusive no Windows (scripts rodam em containers Linux)
+* text=auto eol=lf
+*.png binary
+*.gif binary
