@@ -1,0 +1,14 @@
+{
+  "name": "@integra/mock-erp",
+  "private": true,
+  "type": "module",
+  "description": "ERP simulado: expõe representantes, clientes e títulos fictícios via SOAP.",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "soap": "^1.16.0"
+  }
+}

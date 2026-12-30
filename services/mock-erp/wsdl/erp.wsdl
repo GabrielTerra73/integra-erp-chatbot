@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="ErpService"
+  targetNamespace="http://integra.exemplo/erp"
+  xmlns="http://schemas.xmlsoap.org/wsdl/"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:tns="http://integra.exemplo/erp"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <types>
+    <xsd:schema targetNamespace="http://integra.exemplo/erp" elementFormDefault="qualified">
+
+      <xsd:complexType name="Consulta">
+        <xsd:sequence>
+          <xsd:element name="usuario" type="xsd:string"/>
+          <xsd:element name="senha" type="xsd:string"/>
+          <!-- Carga incremental: só registros com datalt >= alteradoDesde -->
+          <xsd:element name="alteradoDesde" type="xsd:dateTime" minOccurs="0"/>
+          <xsd:element name="pagina" type="xsd:int" minOccurs="0"/>
+          <xsd:element name="tamanhoPagina" type="xsd:int" minOccurs="0"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="Representante">
+        <xsd:sequence>
+          <xsd:element name="codrep" type="xsd:int"/>
+          <xsd:element name="nomrep" type="xsd:string"/>
+          <xsd:element name="intnet" type="xsd:string" minOccurs="0" nillable="true"/>
+          <xsd:element name="sitrep" type="xsd:string"/>
+          <xsd:element name="datalt" type="xsd:dateTime"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="Cliente">
+        <xsd:sequence>
+          <xsd:element name="codcli" type="xsd:int"/>
+          <xsd:element name="cgccpf" type="xsd:string"/>
+          <xsd:element name="nomcli" type="xsd:string"/>
+          <xsd:element name="apecli" type="xsd:string" minOccurs="0" nillable="true"/>
+          <xsd:element name="intnet" type="xsd:string" minOccurs="0" nillable="true"/>
+          <xsd:element name="foncli" type="xsd:string" minOccurs="0" nillable="true"/>
+          <xsd:element name="sigufs" type="xsd:string"/>
+          <xsd:element name="cidcli" type="xsd:string"/>
+          <xsd:element name="codrep" type="xsd:int" minOccurs="0" nillable="true"/>
+          <xsd:element name="sitcli" type="xsd:string"/>
+          <xsd:element name="datcad" type="xsd:date"/>
+          <xsd:element name="datalt" type="xsd:dateTime"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="Titulo">
+        <xsd:sequence>
+          <xsd:element name="codfil" type="xsd:int"/>
+          <xsd:element name="numtit" type="xsd:string"/>
+          <xsd:element name="codcli" type="xsd:int"/>
+          <xsd:element name="codrep" type="xsd:int" minOccurs="0" nillable="true"/>
+          <xsd:element name="datemi" type="xsd:date"/>
+          <xsd:element name="vctpro" type="xsd:date"/>
+          <xsd:element name="vlrori" type="xsd:decimal"/>
+          <xsd:element name="vlrabe" type="xsd:decimal"/>
+          <!-- AB = aberto, LQ = liquidado, CA = cancelado -->
+          <xsd:element name="sittit" type="xsd:string"/>
+          <xsd:element name="datpgt" type="xsd:date" minOccurs="0" nillable="true"/>
+          <xsd:element name="datalt" type="xsd:dateTime"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:element name="ConsultarRepresentantes" type="tns:Consulta"/>
+      <xsd:element name="ConsultarClientes" type="tns:Consulta"/>
+      <xsd:element name="ConsultarTitulos" type="tns:Consulta"/>
+
+      <xsd:element name="ConsultarRepresentantesResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="pagina" type="xsd:int"/>
+            <xsd:element name="totalPaginas" type="xsd:int"/>
+            <xsd:element name="totalRegistros" type="xsd:int"/>
+            <xsd:element name="registro" type="tns:Representante" minOccurs="0" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="ConsultarClientesResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="pagina" type="xsd:int"/>
+            <xsd:element name="totalPaginas" type="xsd:int"/>
+            <xsd:element name="totalRegistros" type="xsd:int"/>
+            <xsd:element name="registro" type="tns:Cliente" minOccurs="0" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="ConsultarTitulosResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="pagina" type="xsd:int"/>
+            <xsd:element name="totalPaginas" type="xsd:int"/>
+            <xsd:element name="totalRegistros" type="xsd:int"/>
+            <xsd:element name="registro" type="tns:Titulo" minOccurs="0" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </types>
+
+  <message name="ConsultarRepresentantesIn"><part name="parameters" element="tns:ConsultarRepresentantes"/></message>
+  <message name="ConsultarRepresentantesOut"><part name="parameters" element="tns:ConsultarRepresentantesResponse"/></message>
+  <message name="ConsultarClientesIn"><part name="parameters" element="tns:ConsultarClientes"/></message>
+  <message name="ConsultarClientesOut"><part name="parameters" element="tns:ConsultarClientesResponse"/></message>
+  <message name="ConsultarTitulosIn"><part name="parameters" element="tns:ConsultarTitulos"/></message>
+  <message name="ConsultarTitulosOut"><part name="parameters" element="tns:ConsultarTitulosResponse"/></message>
+
+  <portType name="ErpPortType">
+    <operation name="ConsultarRepresentantes">
+      <input message="tns:ConsultarRepresentantesIn"/>
+      <output message="tns:ConsultarRepresentantesOut"/>
+    </operation>
+    <operation name="ConsultarClientes">
+      <input message="tns:ConsultarClientesIn"/>
+      <output message="tns:ConsultarClientesOut"/>
+    </operation>
+    <operation name="ConsultarTitulos">
+      <input message="tns:ConsultarTitulosIn"/>
+      <output message="tns:ConsultarTitulosOut"/>
+    </operation>
+  </portType>
+
+  <binding name="ErpBinding" type="tns:ErpPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="ConsultarRepresentantes">
+      <soap:operation soapAction="ConsultarRepresentantes"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="ConsultarClientes">
+      <soap:operation soapAction="ConsultarClientes"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="ConsultarTitulos">
+      <soap:operation soapAction="ConsultarTitulos"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <service name="ErpService">
+    <port name="ErpPort" binding="tns:ErpBinding">
+      <soap:address location="http://localhost:8081/erp"/>
+    </port>
+  </service>
+</definitions>

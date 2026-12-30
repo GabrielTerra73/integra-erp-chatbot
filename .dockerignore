@@ -1,0 +1,7 @@
+**/node_modules
+.git
+_sync
+.env
+**/__pycache__
+**/.venv
+docs

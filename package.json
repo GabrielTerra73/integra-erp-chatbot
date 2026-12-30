@@ -12,7 +12,8 @@
   "scripts": {
     "db:migrate": "node --env-file-if-exists=.env db/migrate.js",
     "lint": "eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test": "npm test --workspaces --if-present"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

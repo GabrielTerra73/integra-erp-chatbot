@@ -17,5 +17,17 @@ services:
       timeout: 3s
       retries: 10
 
+  mock-erp:
+    build:
+      context: .
+      dockerfile: services/mock-erp/Dockerfile
+    restart: unless-stopped
+    environment:
+      MOCK_ERP_USER: ${MOCK_ERP_USER:?defina no .env}
+      MOCK_ERP_PASSWORD: ${MOCK_ERP_PASSWORD:?defina no .env}
+      MOCK_ERP_SEED: ${MOCK_ERP_SEED:-42}
+    ports:
+      - '${MOCK_ERP_PORT:-8081}:8081'
+
 volumes:
   pgdata:
