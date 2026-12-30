@@ -27,6 +27,32 @@ jobs:
       - run: npm ci
       - run: npm run lint
 
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_USER: integra
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: integra
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U integra" --health-interval 5s --health-retries 10
+    env:
+      POSTGRES_USER: integra
+      POSTGRES_PASSWORD: ci
+      POSTGRES_DB: integra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # A segunda execução prova que o runner é idempotente
+      - run: npm run db:migrate && npm run db:migrate
+
   python:
     runs-on: ubuntu-latest
     steps:

@@ -45,14 +45,18 @@ Pré-requisitos: Docker com Compose, Node 22+, Python 3.13+.
 ```bash
 cp .env.example .env        # ajuste a senha
 docker compose up -d        # sobe o PostgreSQL
-npm install                 # ferramentas de lint (Node)
-pip install pre-commit && pre-commit install   # verificações antes de cada commit
+npm install
+npm run db:migrate          # cria os schemas erp, chatbot e controle
+python -m pre_commit install   # verificações antes de cada commit
 ```
+
+- Modelo de dados e decisões: [docs/modelo-de-dados.md](docs/modelo-de-dados.md)
+- Rotina, comandos e solução de problemas: [docs/guia-desenvolvimento.md](docs/guia-desenvolvimento.md)
 
 ## Status
 
 - [x] Etapa 0: ambiente, lint, CI e proteção contra segredos
-- [ ] Etapa 1: modelagem e migrations
+- [x] Etapa 1: modelagem e migrations
 - [ ] Etapa 2: dados fictícios e mock-erp
 - [ ] Etapa 3: API
 - [ ] Etapa 4: webhooks do chatbot

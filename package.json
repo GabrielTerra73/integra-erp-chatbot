@@ -4,12 +4,13 @@
   "type": "module",
   "description": "Integração ERP + Chatbot: sincronização de clientes e títulos, webhooks de pedidos e notificações com rastreio de execução.",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "workspaces": [
     "services/*"
   ],
   "scripts": {
+    "db:migrate": "node --env-file-if-exists=.env db/migrate.js",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write ."
   },
@@ -18,5 +19,8 @@
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "prettier": "^3.10.3"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }
